@@ -3,35 +3,33 @@ name: CineFilmSerie Automatique
 on:
   workflow_dispatch:
   schedule:
-    - cron: "20 * * * *"
+    - cron: "0 * * * *" # Toutes les heures (UTC)
+
 permissions:
-  contents: write
+  contents: write # Utile si votre script sauvegarde un fichier d'historique anti-doublon
 
 jobs:
-  publier:
+  run-bot:
     runs-on: ubuntu-latest
-
     steps:
-      - name: Recuperer le projet
+      - name: Checkout repo
         uses: actions/checkout@v4
 
-      - name: Installer Python
+      - name: Setup Python
         uses: actions/setup-python@v5
         with:
-          python-version: "3.12"
+          python-version: "3.11"
 
-      - name: Lancer CineBot
+      - name: Install dependencies
+        run: |
+          if [ -f requirements.txt ]; then pip install -r requirements.txt; fi
+
+      - name: Run CineBot
         env:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHANNEL: ${{ secrets.TELEGRAM_CHANNEL }}
-        run: python cine.py
-
-      - name: Sauvegarder les articles deja publies
+          ALLOWED_TYPES: "movie,film,series,tv,episode"
+          MAX_POSTS_PER_RUN: "5"
+          REQUEST_TIMEOUT: "10"
         run: |
-          git config user.name "CineBot"
-          git config user.email "cinebot@users.noreply.github.com"
-          git add seen.json
-          if ! git diff --cached --quiet; then
-            git commit -m "Mise a jour cine"
-            git push
-          fi
+          python main.py
