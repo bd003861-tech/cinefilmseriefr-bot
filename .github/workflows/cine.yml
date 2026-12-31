@@ -3,7 +3,7 @@ name: CineFilmSerie Automatique
 on:
   workflow_dispatch:
   schedule:
-    - cron: "0 * * * *" # Toutes les heures (UTC)
+    - cron: "*/20 * * * *" # Toutes les heures (UTC)
 
 permissions:
   contents: write # Utile si votre script sauvegarde un fichier d'historique anti-doublon
