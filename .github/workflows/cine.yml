@@ -32,4 +32,4 @@ jobs:
           MAX_POSTS_PER_RUN: "5"
           REQUEST_TIMEOUT: "10"
         run: |
-          python main.py
+          python cine.py
